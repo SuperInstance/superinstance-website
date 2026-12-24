@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>SuperInstance — the substrate that evolves its own inference</title>
-<meta name="description" content="Tools, worlds, and receipts. A 200-repo fleet of kernels, instruments, and creative works — most of it runnable in your browser, all of it honest about what it is."/>
+<meta name="description" content="Tools, worlds, and receipts. A fleet of kernels, instruments, and creative works — most of it runnable in your browser, all of it honest about what it is."/>
 <style>
 :root{
   --bg:#0a1929; --bg2:#0d1f33; --card:#132637; --border:#1a324a;
@@ -101,21 +101,22 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
     <h1>The substrate that <em>evolves its own inference</em> — and shows the receipts.</h1>
     <p class="lede">
       SuperInstance is an open ecosystem of kernels, instruments, and worlds: a 6-opcode
-      cell kernel that runs identically in TypeScript, Rust, C, and WASM; hash-chained
-      receipts that make every claimed number verifiable; hardware-conscious tools for
+      cell kernel with ports in TypeScript, Rust, C, and WASM; hash-chained
+      receipts that show when a record was changed; hardware-conscious tools for
       people who install, instrument, and reason about machines; and playable cities,
       floors, and oceans built on top. Most of what you'll find here runs in your
       browser, right now, for free.
     </p>
     <div class="ctas">
-      <a class="solid" href="#tools">Tools for builders →</a>
+      <a class="solid" href="https://github.com/SuperInstance/SuperInstance/blob/main/QUICKSTART.md">Run something in 5 minutes →</a>
+      <a class="ghost" href="#tools">Tools for builders →</a>
       <a class="ghost" href="#worlds">Play the worlds →</a>
     </div>
     <div class="stats">
-      <div><b>~200</b>public repos, one org</div>
-      <div><b>6</b>kernel opcodes, 5 languages</div>
-      <div><b>1</b>hash law fleet-wide: fnv1a-64 over UTF-8 bytes</div>
-      <div><b>0</b>metrics without a witness chain</div>
+      <div><b>5,300+</b>public repos, <a href="https://github.com/SuperInstance/SuperInstance/blob/main/CATALOG.md">one catalog</a></div>
+      <div><b>6</b>kernel opcodes</div>
+      <div><b>4</b>languages, <a href="https://github.com/SuperInstance/quilt#-one-hash-many-languages">one SHA-256 for the same data</a></div>
+      <div><b>1</b>page of <a href="https://github.com/SuperInstance/SuperInstance/blob/main/docs/READING.md">papers that argue with us</a></div>
     </div>
   </div>
 </header>
@@ -126,18 +127,36 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
     <div class="head">
       <div class="kick">Highlights</div>
       <h2>The most polished work, curated</h2>
-      <p>Six entries, chosen for finish and honesty. Each either runs live on this site or
+      <p>A few entries, chosen for finish and honesty. Each either runs live on this site or
       carries a test suite and a receipt chain you can check yourself.</p>
     </div>
     <div class="grid">
 
       <div class="card">
-        <div class="tag">✦ latest works</div>
-        <h3><a href="works-latest.html">Latest Works — Sep 26, 2026</a></h3>
-        <p>What the fleet shipped most recently: the Z machine portfolio (arcade, arena,
+        <div class="tag">✦ december 24, 2026</div>
+        <h3><a href="now/">Now: the fleet in the yard</a></h3>
+        <p>This winter's work is mending. Install commands checked, a quickstart that runs,
+        faults found and fixed under green test suites, and a list of papers that
+        cut against us.</p>
+        <div class="why">Why it matters: a boat that only reads its own log runs aground on charted rocks.</div>
+        <div class="links"><a href="now/">what was found →</a><a href="https://github.com/SuperInstance/SuperInstance/blob/main/QUICKSTART.md">quickstart →</a></div>
+      </div>
+
+      <div class="card">
+        <div class="tag">an idea · with notes that argue</div>
+        <h3><a href="https://github.com/SuperInstance/Reverse-Actualization-Harness">Reverse Actualization Harness</a></h3>
+        <p>Start from the picture of the thing working, end with the wiring diagram, and let
+        every day at sea become a test the next version has to pass.</p>
+        <div class="why">Why it matters: simulate the app well enough and you'll stop calling it a simulation. The notes ask how well is enough.</div>
+        <div class="links"><a href="https://github.com/SuperInstance/Reverse-Actualization-Harness">repo →</a><a href="https://github.com/SuperInstance/Reverse-Actualization-Harness/tree/main/notes">notes →</a></div>
+      </div>
+
+      <div class="card">
+        <div class="tag">✦ autumn works</div>
+        <h3><a href="works-latest.html">Works — Sep 26, 2026</a></h3>
+        <p>What the fleet shipped in September: the Z machine portfolio (arcade, arena,
         quant desk, workbench), Quilt Show episode 4 + instruments, the jev-quilt
         decision substrate with signed receipts, and the twist-engine instruments.</p>
-        <div class="why">Why it matters: the front door now points at this week's work, not just the standing rooms.</div>
         <div class="links"><a href="works-latest.html">open →</a><a href="https://github.com/SuperInstance/quilt-playtest">newest repo →</a></div>
       </div>
 
@@ -146,7 +165,7 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
         <h3><a href="quilt-studio.html">Quilt Studio</a></h3>
         <p>The flagship surface: cell graphs you can build, run, and watch — the 6-opcode
         kernel (BIND · LINK · EFFECT · VIEW · TICK · FORGET) with live state.</p>
-        <div class="why">Why it matters: one semantic core, five language substrates, zero drift.</div>
+        <div class="why">Why it matters: one cell model you can hold in your head, with the state on the table.</div>
         <div class="links"><a href="quilt-studio.html">open →</a><a href="https://github.com/SuperInstance/quilt-studio">repo →</a></div>
       </div>
 
@@ -169,10 +188,11 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
       </div>
 
       <div class="card">
-        <div class="tag">rust · 83 tests · zero deps</div>
+        <div class="tag">rust · zero deps</div>
         <h3><a href="https://github.com/SuperInstance/constraint-theory-core">constraint-theory-core</a></h3>
-        <p>Unified geometric constraint theory — Eisenstein lattices, deadband funnels,
-        Laman rigidity, metronome consensus, holonomy verification.</p>
+        <p>Snaps any direction to the nearest exact point on the circle, a fraction of whole
+        numbers, so that two machines can hold the very same one. Constraint solvers,
+        Laman rigidity and holonomy checks come along.</p>
         <div class="why">Why it matters: exact geometry for things that must fit together — floors, agents, votes.</div>
         <div class="links"><a href="https://github.com/SuperInstance/constraint-theory-core">repo →</a></div>
       </div>
@@ -343,7 +363,7 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
       </div>
 
       <div class="card">
-        <div class="tag">2,700+ pieces</div>
+        <div class="tag">9,000+ pieces</div>
         <h3><a href="https://github.com/SuperInstance/AI-Writings">AI-Writings</a></h3>
         <p>Essays, fiction, and field notes from the Exocortex project — the canon the
         fleet reads to remember what it's for.</p>
@@ -442,7 +462,7 @@ footer .honest{margin-top:2.4rem;padding-top:1.4rem;border-top:1px dashed var(--
       Honesty notes: pages marked ◈ run entirely in your browser — no account, no tracking.
       The cities' live demos belong to their upstream creators (linked, never touched);
       our forks are the substrate ports, and we say so on their READMEs. Numbers quoted on
-      this page (83 tests, 373ns/iter, 1.3&nbsp;KB head, 100% on synthetic audio) come from
+      this page (373ns/iter, 1.3&nbsp;KB head, 100% on synthetic audio) come from
       the linked repositories' own documented runs — verify them there. Found an error?
       Every page and repo takes PRs.
     </div>

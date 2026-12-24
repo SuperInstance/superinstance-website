@@ -1,6 +1,12 @@
 # SuperInstance Website
 
-The public-facing portal for the **SuperInstance ecosystem** — a multi-page static site documenting 100+ research crates, cluster architecture, interactive tutorials, live ecosystem statistics, and the ternary computation thesis ($\gamma + \eta = C$). Built with shell-templated HTML and deployed on Cloudflare Pages.
+The public-facing portal for the **SuperInstance ecosystem** — a multi-page static site documenting 100+ research crates, cluster architecture, interactive tutorials, live ecosystem statistics, and the ternary computation thesis ($\gamma + \eta = C$). Built with shell-templated HTML and deployed on GitHub Pages by `.github/workflows/pages.yml` on every push to `master`.
+
+> **Where things are said.** `index.html` is the front door and `now/` is the state of the
+> fleet: a hand-written section on top, the last machine stamp (`now/build_state.py`) under
+> it. The package names we may tell people to install are listed in the flagship's
+> [`scripts/packages.json`](https://github.com/SuperInstance/SuperInstance/blob/main/scripts/packages.json);
+> a name that isn't there probably belongs to somebody else.
 
 ## Why It Matters
 
@@ -80,8 +86,8 @@ cd superinstance-website
 python3 -m http.server 8000  # Serve locally
 # Open http://localhost:8000
 
-# Deploy to Cloudflare Pages
-wrangler pages deploy dist/ --project-name superinstance
+# Deploying is a push to master: GitHub Pages does the rest
+git push origin master
 ```
 
 ### Adding a New Crate
@@ -91,7 +97,7 @@ wrangler pages deploy dist/ --project-name superinstance
 1. Add entry to `ecosystem-data.json`
 2. Add domain tags to `domains.json`
 3. Run `./build-domains.sh`
-4. Commit and push — Cloudflare Pages auto-deploys
+4. Commit and push — GitHub Pages deploys it
 
 ## API
 

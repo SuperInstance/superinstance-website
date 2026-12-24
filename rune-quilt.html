@@ -808,7 +808,7 @@
     </div>
 
     <h2>★ The 5 Opcodes — One Theorem, Seven Substrates</h2>
-    <p style="color:var(--text); font-size:0.92rem;">Every cell, in every substrate, implements the same five operations. The address derivation <code style="color:var(--gold)">sha256(scope::name)[:16]</code> and merkle-root algorithm are byte-exact across substrates.</p>
+    <p style="color:var(--text); font-size:0.92rem;">Every cell, in every substrate, implements the same five operations. The address derivation <code style="color:var(--gold)">sha256(scope::name)[:16]</code> is one rule for all of them. Today the Rust, TypeScript, Python and Go ports agree byte for byte on the SHA-256 of the same data; the C and hardware ports do not yet, and the <a href="https://github.com/SuperInstance/quilt" style="color:var(--gold)">quilt README</a> keeps the list.</p>
 
     <table>
       <thead>

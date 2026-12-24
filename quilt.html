@@ -152,7 +152,7 @@ footer a{color:var(--a2);margin:0 7px}
   <div class="tiers">
     <div class="tier">
       <h3>🌐 Browser / Server</h3>
-      <div class="where">@quilt/core · @quilt/sdk · @quilt/cli · @quilt/mcp</div>
+      <div class="where">quilt/packages: core · sdk · cli · mcp</div>
       <ul>
         <li>Browser simulator</li>
         <li>Node service</li>
@@ -193,7 +193,7 @@ footer a{color:var(--a2);margin:0 7px}
     </div>
     <div class="tier">
       <h3>🧬 AI / Federation</h3>
-      <div class="where">@quilt/ai · @quilt/evolve · @quilt/sdk</div>
+      <div class="where">quilt-ai · quilt-evolve · quilt/packages/sdk</div>
       <ul>
         <li>LLM cells across 4 providers</li>
         <li>Self-improvement loops (RLAIF)</li>
@@ -216,18 +216,18 @@ footer a{color:var(--a2);margin:0 7px}
 
   <div class="quickstart">
     <h3>② Build a web app or agent</h3>
-    <pre>npm install @quilt/core @quilt/sdk
-import { QuiltEngine, parseSheet } from '@quilt/core';
+    <pre>npm install @superinstance/quilt-core
+import { QuiltEngine, parseSheet } from '@superinstance/quilt-core';
 
 const engine = new QuiltEngine('my-app');
 engine.loadSheet(parseSheet(yamlString));
 const value = await engine.get('temperature');
-// every cell is now an MCP tool, an HTTP endpoint, or a CLI subcommand</pre>
+// value is { data, status, ... }. The CLI and MCP server are in the quilt repo</pre>
   </div>
 
   <div class="quickstart">
     <h3>③ Need a binary, embedded, or edge</h3>
-    <pre>cargo install quilt-rust                          # single static binary
+    <pre>git clone https://github.com/SuperInstance/quilt-rust       # the Rust engine, or: cargo add quilt-cell
 git clone https://github.com/SuperInstance/quilt-esp32   # no_std ESP32
 git clone https://github.com/SuperInstance/quilt-cloudflare   # Worker + D1</pre>
   </div>
