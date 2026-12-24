@@ -97,7 +97,7 @@ p{color:var(--td);margin-bottom:11px;font-size:.85rem}
 </div>
 
 <div class="intro">
-  <p>Hosted Quilt is real. Try the CLI. See the deploy. Get a real URL.</p>
+  <p>What deploying a sheet could look like. <b>This is a picture, not a tool you can install:</b> there is no hosted service and no deploy command yet. To run Quilt on Cloudflare today, use <a href="https://github.com/SuperInstance/quilt-cloudflare">quilt-cloudflare</a>.</p>
 </div>
 
 <div class="tabs">
@@ -109,12 +109,12 @@ p{color:var(--td);margin-bottom:11px;font-size:.85rem}
 <!-- CLI tab -->
 <div id="tab-cli">
   <div class="terminal" id="terminal">
-    <div class="line"><span class="prompt">$</span> <span class="cmd">npx @quilt/deploy init my-quilt-app</span></div>
+    <div class="line"><span class="prompt">$</span> <span class="cmd">quilt deploy init my-quilt-app</span></div>
     <div class="line"><span class="out">  ✓ Created my-quilt-app/</span></div>
     <div class="line"><span class="out">  ✓ Detected Quilt 0.6.0</span></div>
     <div class="line"><span class="out">  ✓ Initialized git repo</span></div>
     <div class="line"><span class="info">i</span> <span class="out">Next: add your cells to my-quilt-app/sheet.json</span></div>
-    <div class="line"><span class="prompt">$</span> <span class="cmd">cd my-quilt-app && npx @quilt/deploy</span></div>
+    <div class="line"><span class="prompt">$</span> <span class="cmd">cd my-quilt-app && quilt deploy</span></div>
     <div class="line"><span class="build">▶ Building</span> <span class="out">my-quilt-app…</span></div>
     <div class="line"><span class="out">  ✓ Bundled 9 cells (1.2KB gzipped)</span></div>
     <div class="line"><span class="out">  ✓ Generated Cloudflare Worker entry</span></div>

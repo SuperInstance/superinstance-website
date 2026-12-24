@@ -196,18 +196,18 @@ cells:
 <p>You can also use both: render Quilt cells as React props.</p>
 
 <pre><code>// In a React component
-import { useCell } from '@quilt/react';
+import { useCell } from './quilt-react.js';
 
 function Profile() {
   const user = useCell('user');
   return &lt;div&gt;{user.name}&lt;/div&gt;;  // re-renders when the user cell changes
 }</code></pre>
 
-<p>(<code>@quilt/react</code> is a thin adapter: <code>useCell = cell =&gt; useState + useEffect subscribe</code>.)</p>
+<p>(A React adapter would be this thin, and you can write it yourself; there is no package for it: <code>useCell = cell =&gt; useState + useEffect subscribe</code>.)</p>
 
 <h2>Try it</h2>
 
-<p>Open <a href="quilt-live.html">Quilt Live</a> in your browser — a self-contained 70KB React-free Quilt runtime. Or run <code>npm install @quilt/core</code> and try the patterns above in your own app.</p>
+<p>Open <a href="https://superinstance.github.io/quilt/landing/quilt-live.html">Quilt Live</a> in your browser — a self-contained 70KB React-free Quilt runtime. Or run <code>npm install @superinstance/quilt-core</code> and try the patterns above in your own app.</p>
 
 </div>
 

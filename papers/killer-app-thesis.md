@@ -223,16 +223,16 @@ When someone visits the GitHub org or the website, they should see:
 
 ---
 
-## The Product: `superinstance` npm package
+## The Product: the `@superinstance/sdk` npm package
 
 ### One-line install
 ```bash
-npm install superinstance
+npm install @superinstance/sdk
 ```
 
 ### 5-minute path to value
 ```typescript
-import { Fleet } from 'superinstance';
+import { Fleet } from '@superinstance/sdk';
 
 const fleet = new Fleet({ name: 'my-team' });
 const agent = fleet.spawn({ role: 'builder', gammaBudget: 0.3 });
@@ -242,18 +242,18 @@ console.log(fleet.status());
 ```
 
 ### Three layers
-1. **SDK** (`superinstance`) — Fleet, Agent, Governor classes
+1. **SDK** (`@superinstance/sdk`) — Fleet, Agent, Governor classes
 2. **Wrappers** — auto-wrap OpenAI/LangGraph/CrewAI agents
 3. **MCP Server** (`superinstance-mcp`) — fleet tools for AI assistants
 
 ### The package hierarchy
 ```
-superinstance (npm)
+@superinstance/sdk (npm)
 ├── Fleet class — manages agents, tracks conservation
 ├── Governor class — PID controller driving γ → C/2
 ├── Agent class — fleet-aware agent with budget
 ├── Wrappers — wrapOpenAI(), wrapLangGraph(), wrapCrewAI()
-└── CLI — npx superinstance init | status | check
+└── CLI — init | status | check
 
 superinstance-mcp (npm)
 ├── 8 MCP tools — fleet_status, conservation_check, etc.

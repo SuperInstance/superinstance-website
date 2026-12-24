@@ -176,7 +176,7 @@ p{color:var(--td);margin-bottom:12px}
 </div>
 
 <div class="note">
-  <strong>How this works:</strong> This dashboard is a live view of the <a href="https://github.com/SuperInstance/quilt-elf" target="_blank">@quilt/elf</a> runtime. The actual elves are Cloudflare Workers running on a cron trigger every 5 minutes. They detect the current vibe (busy/idle/flush/improve), check which providers have free quota, route tasks to the right provider, and continuously audit for low-hanging fruit. The <strong>key insight</strong>: free tier tokens reset daily (typically 00:00 UTC). The system accelerates background work in the <code>FLUSH_MODE</code> window to prevent wasted free tokens.
+  <strong>How this works:</strong> This dashboard is a live view of the <a href="https://github.com/SuperInstance/quilt-elf" target="_blank">quilt-elf</a> runtime. The actual elves are Cloudflare Workers running on a cron trigger every 5 minutes. They detect the current vibe (busy/idle/flush/improve), check which providers have free quota, route tasks to the right provider, and continuously audit for low-hanging fruit. The <strong>key insight</strong>: free tier tokens reset daily (typically 00:00 UTC). The system accelerates background work in the <code>FLUSH_MODE</code> window to prevent wasted free tokens.
 </div>
 
 </div>

@@ -41,7 +41,7 @@ moves.
 | [musician-soul](https://github.com/SuperInstance/musician-soul) | a phrase's path through a 32-D feature space | `AbstractionSpline.twist_energy` |
 | [elephant](https://github.com/SuperInstance/elephant) | a room's path through its mood dials | `VibeTrajectory.twist_energy` |
 | [tensor-midi](https://github.com/SuperInstance/tensor-midi) | a conversation's path through SWMIDI events | `Clip.twistEnergy` |
-| [quilt](https://github.com/SuperInstance/quilt) | any cell's motion through state space | `@quilt/core`'s `Gesture` (the neutral primitive) |
+| [quilt](https://github.com/SuperInstance/quilt) | any cell's motion through state space | `@superinstance/quilt-core`'s `Gesture` (the neutral primitive) |
 | [federated-tinyml-vessel](https://github.com/SuperInstance/federated-tinyml-vessel) | a federated model's per-round parameter path | `convergence_geometry` |
 | [twist-engine](https://github.com/SuperInstance/twist-engine) | five live-ledger substrates | the origin of the law (`GESTURE_BRIDGE.md`) |
 

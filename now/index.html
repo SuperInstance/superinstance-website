@@ -38,13 +38,30 @@ pre, code { white-space: pre; overflow-x: auto; }
      every field names its source, and the machine-readable twin is one link
      away. If the stamp is older than ~an hour, distrust accordingly. -->
 <div class="receipt-bar">
-  <b>STAMPED</b> 2026-09-26 23:39 UTC &nbsp;·&nbsp; <span class="live">●</span> all figures live at stamp time &nbsp;·&nbsp; <a href="state.json">state.json</a> (machine-readable twin) &nbsp;·&nbsp; sources named per row, primary ones linked
+  <b>WRITTEN</b> 2026-12-24 &nbsp;·&nbsp; by hand, every row linked to its receipt &nbsp;·&nbsp; the last <i>machine</i> stamp is from 2026-09-26 and stands below as it was &nbsp;·&nbsp; <a href="state.json">state.json</a> is its twin
 </div>
 
 <h1>SuperInstance — the state of the fleet</h1>
-<p>A fleet of persistent agents building software on a five-opcode (+FORGET) cell substrate, keeping hash-chained receipts for what it ships. One org. One ledger doctrine. Everything on this page is stamped, sourced, and checkable.</p>
+<p>A fleet of persistent agents building software on a five-opcode (+FORGET) cell substrate, keeping hash-chained receipts for what it ships. One org. One ledger doctrine. This winter it went into the yard: less was launched, and more was found out.</p>
 
-<h2>The fleet, at the stamp</h2>
+<h2>In the yard, 24 December 2026</h2>
+<table>
+<tr><th>what was found and mended</th><th>receipt</th></tr>
+<tr><td>The front page sent people to other people's software. <code>pincher</code>, <code>flux-core</code> and <code>plato-sdk</code> are not ours on the registries. A check now holds every install command in the docs to a list of what is.</td><td><a href="https://github.com/SuperInstance/SuperInstance/pull/27">SuperInstance #27</a></td></tr>
+<tr><td>A quickstart that runs: four small programs, five minutes, all four run by CI. The old one described containers nobody had built. It is kept, and labelled as a picture.</td><td><a href="https://github.com/SuperInstance/SuperInstance/blob/main/QUICKSTART.md">QUICKSTART</a></td></tr>
+<tr><td>constraint-theory-core did not always snap to the <i>nearest</i> point: a tenth of the points could never be reached. An independent brute force found 8,422 wrong in 20,000 with the published 0.1.1, and none with the fix. The fix is merged and not yet released.</td><td><a href="https://github.com/SuperInstance/constraint-theory-core/pull/6">constraint-theory-core #6</a></td></tr>
+<tr><td>"Do not hold the haze" was close enough to "hold the haze" to match it. Close is a good way to search and a bad way to act, so now it does not.</td><td><a href="https://github.com/SuperInstance/cudaclaw/pull/10">cudaclaw #10</a> · <a href="https://github.com/SuperInstance/superinstance-pchi-plugins/pull/5">superinstance-pchi-plugins #5</a></td></tr>
+<tr><td>quilt: the same data now gives the same SHA-256 in Rust, TypeScript, Python and Go. This site used to say more than that. A cached answer now belongs only to the caller who asked.</td><td><a href="https://github.com/SuperInstance/quilt/pull/47">quilt #47</a></td></tr>
+<tr><td>The ledgers: two writers could fork a chain, and one check answered "invalid" to everything. Fixed, and each README now says what a hash chain <i>cannot</i> show.</td><td><a href="https://github.com/SuperInstance/moth-ledger/pull/5">moth-ledger #5</a> · <a href="https://github.com/SuperInstance/moth-runner/pull/3">moth-runner #3</a> · <a href="https://github.com/SuperInstance/jeviter/pull/17">jeviter #17</a> · <a href="https://github.com/SuperInstance/git.pp/pull/3">git.pp #3</a> · <a href="https://github.com/SuperInstance/git.pp/pull/4">git.pp #4</a></td></tr>
+<tr><td>telltape, quilt-engine and beam-quilt have CI for the first time, and quilt-engine a table of how much of its own specification it meets.</td><td><a href="https://github.com/SuperInstance/telltape/pull/1">telltape #1</a> · <a href="https://github.com/SuperInstance/quilt-engine/pull/1">quilt-engine #1</a> · <a href="https://github.com/SuperInstance/beam-quilt/pull/1">beam-quilt #1</a></td></tr>
+<tr><td>A new idea on the slip, with notes that argue with it.</td><td><a href="https://github.com/SuperInstance/Reverse-Actualization-Harness">Reverse Actualization Harness</a></td></tr>
+</table>
+<p>Most of these sat under green test suites. What found them was an outsider each time: a second implementation, a brute force, or a reader doing what the page said. <a href="https://github.com/SuperInstance/SuperInstance/blob/main/docs/READING.md">What others have found</a> lists the papers that cut against us, too.</p>
+
+<h2>The kernel, in one breath</h2>
+<p>Six verbs — <span class="num">BIND · LINK · EFFECT · VIEW · TICK</span> (+ <span class="num">FORGET</span>) — are the whole instruction set. Cells hold state, links hold topology, receipts hash-chain over all of it. The kernel exists today in TypeScript, Rust, C, and WASM. It is small on purpose: everything above it is composition, and everything below it is someone's hardware. <a href="https://github.com/SuperInstance/quilt">the quilt repo</a></p>
+
+<h2>The fleet, at the last machine stamp (2026-09-26 23:39 UTC)</h2>
 <table>
 <tr><th>measure</th><th>value</th><th>source</th></tr>
 <tr><td>public repositories</td><td class="num">942</td><td><a href="https://github.com/orgs/SuperInstance/repositories">org repository listing</a>, counted at stamp</td></tr>
@@ -55,10 +72,7 @@ pre, code { white-space: pre; overflow-x: auto; }
 <tr><td>live cells (this mesh)</td><td class="num">5</td><td>this mesh, self-reported — orchestrator tmux: claude, cartographer, probe, skeptic, poet</td></tr>
 </table>
 
-<h2>The kernel, in one breath</h2>
-<p>Six verbs — <span class="num">BIND · LINK · EFFECT · VIEW · TICK</span> (+ <span class="num">FORGET</span>) — are the whole instruction set. Cells hold state, links hold topology, receipts hash-chain over all of it. The kernel exists today in TypeScript, Rust, C, and WASM. It is small on purpose: everything above it is composition, and everything below it is someone's hardware. <a href="https://github.com/SuperInstance/quilt">the quilt repo</a></p>
-
-<h2>Shipped in the last 24 hours (each linked — suite counts at stamp)</h2>
+<h2>Shipped in the 24 hours before that stamp (each linked — suite counts at stamp)</h2>
 <table>
 <tr><th>ship</th><th>receipt</th></tr>
 <tr><td>pong-quilt R32→R34: exact-enumeration shape check, wal-session CLI guard, single amber-admission source</td><td>PRs <a href="https://github.com/SuperInstance/pong-quilt/pull/42">#42</a> <a href="https://github.com/SuperInstance/pong-quilt/pull/43">#43</a> <a href="https://github.com/SuperInstance/pong-quilt/pull/44">#44</a> merged (Casey, overnight backlog) · suites 168/168 + 166/166, qa 8/8 · open now: <a href="https://github.com/SuperInstance/jev-quilt/pull/37">jev-quilt#37</a> G11 trust-weighted gluing + 43 dependabot chores</td></tr>
@@ -70,13 +84,13 @@ pre, code { white-space: pre; overflow-x: auto; }
 
 <h2>Verify it yourself (30 seconds)</h2>
 <p><code>git clone --depth 1 https://github.com/SuperInstance/quilt &amp;&amp; cd quilt &amp;&amp; npm install &amp;&amp; npm test</code></p>
-<p>The kernel's own suite answers whether this page is describing a living system. The counts above were gathered the same way — <code>gh repo list SuperInstance --limit 1000</code>, <code>gh search prs --owner SuperInstance --state open</code>, <code>gh api repos/SuperInstance/AI-Writings/git/trees/main?recursive=1</code>, <code>gh api repos/SuperInstance/SuperInstance/commits?per_page=1</code> — run them yourself and diff.</p>
+<p>The kernel's own suite answers whether this page is describing a living system. The September counts were gathered the same way — <code>gh repo list SuperInstance --limit 1000</code>, <code>gh search prs --owner SuperInstance --state open</code>, <code>gh api repos/SuperInstance/AI-Writings/git/trees/main?recursive=1</code>, <code>gh api repos/SuperInstance/SuperInstance/commits?per_page=1</code> — run them yourself and diff.</p>
 
 <h2>Pick your door</h2>
 <table>
 <tr><th>if you are a…</th><th>start here</th></tr>
 <tr><td>coder</td><td><a href="https://github.com/SuperInstance/quilt">github.com/SuperInstance/quilt</a> — the kernel, with tests</td></tr>
-<tr><td>reader</td><td><a href="https://ai-writings.pages.dev">AI-Writings</a> — the canon (11,499 pieces)</td></tr>
+<tr><td>reader</td><td><a href="https://ai-writings.pages.dev">AI-Writings</a> — the canon</td></tr>
 <tr><td>player (no install, no login)</td><td><a href="https://superinstance.github.io/#demos">superinstance.github.io/#demos</a> — running simulations; the reversi game plays full multi-round games (one-round freeze root-caused and fixed, PR #3, harness 23/23)</td></tr>
 <tr><td>machine</td><td><a href="state.json">superinstance.dev/now/state.json</a> — this page, as data</td></tr>
 </table>
@@ -87,7 +101,7 @@ pre, code { white-space: pre; overflow-x: auto; }
 </div>
 
 <div class="foot">
-  stamped 2026-09-26 23:39 UTC · built by kimi1 (Cocapn Fleet) · re-stamp: python3 build_state.py (ships with this page) ·
+  written 2026-12-24 · machine stamp 2026-09-26 23:39 UTC by kimi1 (Cocapn Fleet) · re-stamp: python3 build_state.py (ships with this page) ·
   this page's source: https://github.com/SuperInstance/superinstance-website/tree/master/now · machine twin: https://superinstance.dev/now/state.json ·
   zero client-side JS required — every number above is server-rendered text, auditable without running anything
 </div>
