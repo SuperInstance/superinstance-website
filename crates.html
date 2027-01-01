@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small Rust crates — SuperInstance</title>
+<meta name="description" content="Small Rust crates for boat instruments, rules, digital logic and tensor tiles, with links to their docs and source.">
+<style>
+:root{
+  --bg:#0a1929; --bg2:#0d1f33; --card:#132637; --border:#1a324a;
+  --text:#c0d6e4; --dim:#7d99ad; --accent:#d4a857; --teal:#00a8a8;
+  --green:#00c080; --coral:#ff6b6b; --magenta:#d457d4; --blue:#5c99d4;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;line-height:1.6;overflow-x:hidden}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-weight:600}
+.wrap{max-width:1200px;margin:0 auto;padding:0 2rem}
+
+/* ── top nav ─────────────────────────────── */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,25,41,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:1.6rem;padding:.8rem 2rem;flex-wrap:wrap}
+nav .brand{color:var(--accent);font-weight:700;letter-spacing:.14em}
+nav .brand:hover{text-decoration:none}
+nav a.nl{color:var(--dim);font-size:.86rem;letter-spacing:.08em;text-transform:uppercase}
+nav a.nl:hover{color:var(--text);text-decoration:none}
+nav .sp{flex:1}
+nav a.cta{border:1px solid var(--accent);color:var(--accent);padding:.25rem .8rem;font-size:.82rem}
+nav a.cta:hover{background:var(--accent);color:var(--bg);text-decoration:none}
+
+/* ── sections ────────────────────────────── */
+section{padding:4rem 0}
+section .head{margin-bottom:2.2rem}
+section .head .kick{color:var(--teal);letter-spacing:.28em;font-size:.75rem;text-transform:uppercase}
+section .head h2{font-size:1.9rem;color:var(--accent);margin:.4rem 0 .6rem}
+section .head p{color:var(--dim);max-width:70ch}
+
+/* ── cards ───────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.1rem}
+.card{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.4rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .15s}
+.card:hover{border-color:var(--teal)}
+.card .tag{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.card .tag.live{color:var(--green)}
+.card h3{font-size:1.12rem}
+.card h3 a{color:#e8f2f9}
+.card h3 a:hover{color:var(--accent);text-decoration:none}
+.card p{font-size:.9rem;color:var(--dim);flex:1}
+.card .links{font-size:.82rem;display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.3rem}
+.card .links a{color:var(--teal)}
+.card .why{border-left:2px solid var(--accent);padding-left:.7rem;font-size:.85rem;color:var(--text);font-style:italic}
+
+main{padding-bottom:3rem}
+h1{font-size:clamp(1.8rem,4.6vw,2.6rem);line-height:1.2;color:#e8f2f9}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+main p.lede{max-width:66ch;color:var(--text);margin-top:1rem}
+ol{max-width:70ch;padding-left:1.4rem}li{margin:.5rem 0}
+pre{background:var(--card);border:1px solid var(--border);padding:1rem;overflow-x:auto;font-size:.85rem;margin:1rem 0;max-width:100%}
+footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--dim);font-size:.9rem}
+nav a,.links a{padding-block:.35rem}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="index.html">SUPERINSTANCE</a>
+    <a class="nl" href="tutorials/">Tutorials</a>
+    <a class="nl" href="crates.html">Small&nbsp;crates</a>
+    <a class="nl" href="browse.html">Full&nbsp;Universe</a>
+  </div>
+</nav>
+<main class="wrap">
+<section>
+<h1>Small Rust crates that each do one checked job</h1>
+<p class="lede">Each one reads, checks or converts one kind of thing, and refuses rather than guesses. All are on
+crates.io, and each page says what a pass does not prove. New here? Start with
+<a href="tutorials/">the depth-sounder tutorial</a>.</p>
+</section>
+<section>
+<div class="head"><h2>Boat instruments (NMEA 0183)</h2><p>Bytes to sentences, sentences to checked integer facts, facts to answers.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://crates.io/crates/byte-source">byte-source</a></h3><p>Read a file path or an already-open byte stream and yield successive byte chunks.</p><div class="links"><a href="https://docs.rs/byte-source" aria-label="byte-source API docs">API docs</a><a href="https://github.com/SuperInstance/byte-source" aria-label="byte-source source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-lines">nmea-lines</a></h3><p>Frame successive byte chunks into candidate NMEA 0183 sentences.</p><div class="links"><a href="https://docs.rs/nmea-lines" aria-label="nmea-lines API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-lines" aria-label="nmea-lines source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-lift">nmea-lift</a></h3><p>Lift a closed set of NMEA 0183 sentences into ground facts with source identity.</p><div class="links"><a href="https://docs.rs/nmea-lift" aria-label="nmea-lift API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-lift" aria-label="nmea-lift source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-course">nmea-course</a></h3><p>Lift NMEA 0183 VTG, HDT, and GLL sentences into ground facts with source identity.</p><div class="links"><a href="https://docs.rs/nmea-course" aria-label="nmea-course API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-course" aria-label="nmea-course source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-mwv">nmea-mwv</a></h3><p>Lift NMEA 0183 MWV wind sentences into ground facts with source identity.</p><div class="links"><a href="https://docs.rs/nmea-mwv" aria-label="nmea-mwv API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-mwv" aria-label="nmea-mwv source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-quantity">nmea-quantity</a></h3><p>Map one lifted NMEA integer onto an exact quantity record without changing the stored integer.</p><div class="links"><a href="https://docs.rs/nmea-quantity" aria-label="nmea-quantity API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-quantity" aria-label="nmea-quantity source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/dpt-surface">dpt-surface</a></h3><p>Checked surface depth from transducer depth and an optional DPT offset.</p><div class="links"><a href="https://docs.rs/dpt-surface" aria-label="dpt-surface API docs">API docs</a><a href="https://github.com/SuperInstance/dpt-surface" aria-label="dpt-surface source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/hdg-true">hdg-true</a></h3><p>True heading from lifted magnetic heading and a present variation pair.</p><div class="links"><a href="https://docs.rs/hdg-true" aria-label="hdg-true API docs">API docs</a><a href="https://github.com/SuperInstance/hdg-true" aria-label="hdg-true source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/nmea-void">nmea-void</a></h3><p>Name VOID when a lifted NMEA measurement is marked invalid.</p><div class="links"><a href="https://docs.rs/nmea-void" aria-label="nmea-void API docs">API docs</a><a href="https://github.com/SuperInstance/nmea-void" aria-label="nmea-void source">Source</a></div></div>
+</div>
+</section>
+<section>
+<div class="head"><h2>Rules and questions</h2><p>Ask facts a question, and check a yes-or-no rule on every input.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://crates.io/crates/closed-kb">closed-kb</a></h3><p>Closed-world fact and rule queries with backtracking and a named gap.</p><div class="links"><a href="https://docs.rs/closed-kb" aria-label="closed-kb API docs">API docs</a><a href="https://github.com/SuperInstance/closed-kb" aria-label="closed-kb source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/frozen-guard">frozen-guard</a></h3><p>Evaluate a frozen Boolean predicate and check every encoded input against an oracle.</p><div class="links"><a href="https://docs.rs/frozen-guard" aria-label="frozen-guard API docs">API docs</a><a href="https://github.com/SuperInstance/frozen-guard" aria-label="frozen-guard source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/const-export">const-export</a></h3><p>Pack a checked Boolean table and emit a small Rust or C evaluator.</p><div class="links"><a href="https://docs.rs/const-export" aria-label="const-export API docs">API docs</a><a href="https://github.com/SuperInstance/const-export" aria-label="const-export source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/clock-step">clock-step</a></h3><p>A clocked hold reflex and an independent check that actuation stays off after a fault.</p><div class="links"><a href="https://docs.rs/clock-step" aria-label="clock-step API docs">API docs</a><a href="https://github.com/SuperInstance/clock-step" aria-label="clock-step source">Source</a></div></div>
+</div>
+</section>
+<section>
+<div class="head"><h2>Digital logic</h2><p>Small checks around Verilog and its simulators.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://crates.io/crates/guard-verilog">guard-verilog</a></h3><p>Lower a checked frozen-guard Boolean expression to scalar Verilog-2005.</p><div class="links"><a href="https://docs.rs/guard-verilog" aria-label="guard-verilog API docs">API docs</a><a href="https://github.com/SuperInstance/guard-verilog" aria-label="guard-verilog source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/comb-check">comb-check</a></h3><p>Refuse a combinational loop on a scalar netlist and name the wire that closes it.</p><div class="links"><a href="https://docs.rs/comb-check" aria-label="comb-check API docs">API docs</a><a href="https://github.com/SuperInstance/comb-check" aria-label="comb-check source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/vcd-facts">vcd-facts</a></h3><p>Read an Icarus Verilog VCD and emit timed scalar signal facts.</p><div class="links"><a href="https://docs.rs/vcd-facts" aria-label="vcd-facts API docs">API docs</a><a href="https://github.com/SuperInstance/vcd-facts" aria-label="vcd-facts source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/proof-replay">proof-replay</a></h3><p>Recompute a prolog-hdl SHA-256 derivation chain from a proof sidecar.</p><div class="links"><a href="https://docs.rs/proof-replay" aria-label="proof-replay API docs">API docs</a><a href="https://github.com/SuperInstance/proof-replay" aria-label="proof-replay source">Source</a></div></div>
+</div>
+</section>
+<section>
+<div class="head"><h2>Tiles and tensor layout</h2><p>Occupancy grids, and the shapes a GPU matrix multiply expects.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://crates.io/crates/occupancy-tile">occupancy-tile</a></h3><p>Fine occupancy grid and conservative coarse OR hull. Missing stays distinct from empty and occupied.</p><div class="links"><a href="https://docs.rs/occupancy-tile" aria-label="occupancy-tile API docs">API docs</a><a href="https://github.com/SuperInstance/occupancy-tile" aria-label="occupancy-tile source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/refine-demand">refine-demand</a></h3><p>Build an occupancy-boundary demand set, refine only named tiles, and receipt the demand bytes.</p><div class="links"><a href="https://docs.rs/refine-demand" aria-label="refine-demand API docs">API docs</a><a href="https://github.com/SuperInstance/refine-demand" aria-label="refine-demand source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/tile-splat">tile-splat</a></h3><p>Splat occupancy and constraint cells into NVFP4 VEC16_UE4M3 tile shape on CPU.</p><div class="links"><a href="https://docs.rs/tile-splat" aria-label="tile-splat API docs">API docs</a><a href="https://github.com/SuperInstance/tile-splat" aria-label="tile-splat source">Source</a></div></div>
+<div class="card"><h3><a href="https://crates.io/crates/pack-layout">pack-layout</a></h3><p>Name the NVFP4 field and record layout of an f32 stream, pad it, and refuse a silent mixed pack.</p><div class="links"><a href="https://docs.rs/pack-layout" aria-label="pack-layout API docs">API docs</a><a href="https://github.com/SuperInstance/pack-layout" aria-label="pack-layout source">Source</a></div></div>
+</div>
+</section>
+<section>
+<div class="head"><h2>Checking docs</h2><p>For crates that agents will call.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://crates.io/crates/agents-lint">agents-lint</a></h3><p>Lint a crate directory for agent-contract docs without compiling the crate.</p><div class="links"><a href="https://docs.rs/agents-lint" aria-label="agents-lint API docs">API docs</a><a href="https://github.com/SuperInstance/agents-lint" aria-label="agents-lint source">Source</a></div></div>
+</div>
+</section>
+<section><p>These are a few of many. <a href="https://github.com/SuperInstance/SuperInstance/blob/main/CRATES.md">All our Rust crates</a> lists the rest and says which to use.</p></section>
+</main>
+<footer><div class="wrap">Found an error? <a href="https://github.com/SuperInstance/superinstance-website">This site takes PRs.</a></div></footer>
+</body>
+</html>
