@@ -2,7 +2,7 @@
 
 **⏱ Read time: 10–15 minutes**
 
-> **Status note:** SuperInstance has 53 crates on crates.io. The agent runtime, bottle protocol, and SEED crates shown here use the real crate names and real type signatures. Some crates are still pre-publish — those are marked `// TODO: publish to crates.io`. The conservation law and ternary classification are fully implemented.
+> **This one does not build yet.** It uses `superinstance-trait`, `superinstance-bottle`, `superinstance-trit` and `superinstance-conservation`, and none of them is on crates.io. Read it for the idea. For a tutorial you can run today, see [Ask a depth sounder a question](https://superinstance.dev/tutorials/).
 
 ---
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask a depth sounder a question — SuperInstance</title>
+<meta name="description" content="A short Rust tutorial: turn depth sounder text into checked facts and ask which readings are shallow.">
+<style>
+:root{
+  --bg:#0a1929; --bg2:#0d1f33; --card:#132637; --border:#1a324a;
+  --text:#c0d6e4; --dim:#7d99ad; --accent:#d4a857; --teal:#00a8a8;
+  --green:#00c080; --coral:#ff6b6b; --magenta:#d457d4; --blue:#5c99d4;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Courier New',monospace;line-height:1.6;overflow-x:hidden}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{font-weight:600}
+.wrap{max-width:1200px;margin:0 auto;padding:0 2rem}
+
+/* ── top nav ─────────────────────────────── */
+nav{position:sticky;top:0;z-index:50;background:rgba(10,25,41,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
+nav .wrap{display:flex;align-items:center;gap:1.6rem;padding:.8rem 2rem;flex-wrap:wrap}
+nav .brand{color:var(--accent);font-weight:700;letter-spacing:.14em}
+nav .brand:hover{text-decoration:none}
+nav a.nl{color:var(--dim);font-size:.86rem;letter-spacing:.08em;text-transform:uppercase}
+nav a.nl:hover{color:var(--text);text-decoration:none}
+nav .sp{flex:1}
+nav a.cta{border:1px solid var(--accent);color:var(--accent);padding:.25rem .8rem;font-size:.82rem}
+nav a.cta:hover{background:var(--accent);color:var(--bg);text-decoration:none}
+
+/* ── sections ────────────────────────────── */
+section{padding:4rem 0}
+section .head{margin-bottom:2.2rem}
+section .head .kick{color:var(--teal);letter-spacing:.28em;font-size:.75rem;text-transform:uppercase}
+section .head h2{font-size:1.9rem;color:var(--accent);margin:.4rem 0 .6rem}
+section .head p{color:var(--dim);max-width:70ch}
+
+/* ── cards ───────────────────────────────── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:1.1rem}
+.card{background:var(--card);border:1px solid var(--border);padding:1.3rem 1.4rem;display:flex;flex-direction:column;gap:.55rem;transition:border-color .15s}
+.card:hover{border-color:var(--teal)}
+.card .tag{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.card .tag.live{color:var(--green)}
+.card h3{font-size:1.12rem}
+.card h3 a{color:#e8f2f9}
+.card h3 a:hover{color:var(--accent);text-decoration:none}
+.card p{font-size:.9rem;color:var(--dim);flex:1}
+.card .links{font-size:.82rem;display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.3rem}
+.card .links a{color:var(--teal)}
+.card .why{border-left:2px solid var(--accent);padding-left:.7rem;font-size:.85rem;color:var(--text);font-style:italic}
+
+main{padding-bottom:3rem}
+h1{font-size:clamp(1.8rem,4.6vw,2.6rem);line-height:1.2;color:#e8f2f9}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr))}
+main p.lede{max-width:66ch;color:var(--text);margin-top:1rem}
+ol{max-width:70ch;padding-left:1.4rem}li{margin:.5rem 0}
+pre{background:var(--card);border:1px solid var(--border);padding:1rem;overflow-x:auto;font-size:.85rem;margin:1rem 0;max-width:100%}
+footer{border-top:1px solid var(--border);padding:2rem 0 3rem;color:var(--dim);font-size:.9rem}
+nav a,.links a{padding-block:.35rem}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="../index.html">SUPERINSTANCE</a>
+    <a class="nl" href="../tutorials/">Tutorials</a>
+    <a class="nl" href="../crates.html">Small&nbsp;crates</a>
+    <a class="nl" href="../browse.html">Full&nbsp;Universe</a>
+  </div>
+</nav>
+<main class="wrap">
+<section>
+<h1>Ask a depth sounder a question</h1>
+<p class="lede">A depth sounder sends lines of text. You will turn them into facts, throw out a
+damaged one, and ask which readings are shallow. You need <a href="https://rustup.rs">Rust</a> and nothing else.</p>
+</section>
+<section>
+<div class="head"><h2>1. Make the project</h2></div>
+<pre tabindex="0"><code>cargo new depth-question
+cd depth-question
+cargo add nmea-lines nmea-lift closed-kb</code></pre>
+</section>
+<section>
+<div class="head"><h2>2. Replace <code>src/main.rs</code></h2></div>
+<pre tabindex="0"><code>use closed_kb::{parse_program, parse_query, query, Budget};
+use nmea_lift::{facts_as_lines, lift_sentence, Lifted};
+use nmea_lines::NmeaLines;
+
+fn main() {
+    // What a depth sounder might send. The last line has a wrong checksum.
+    let wire = b&quot;$SDDPT,7.80,0.0*68\r\n$SDDPT,1.50,0.0*63\r\n$SDDPT,0.90,0.0*00\r\n&quot;;
+
+    // 1. Cut the bytes into sentences. 2. Check each one and lift it into facts.
+    let mut facts = Vec::new();
+    for (i, line) in NmeaLines::new().push(wire).lines.iter().enumerate() {
+        match lift_sentence(&amp;format!(&quot;ping{}&quot;, i + 1), line) {
+            Lifted::Facts(found) =&gt; facts.extend(found),
+            Lifted::Rejected(why) =&gt; println!(&quot;refused {line}: {why:?}&quot;),
+        }
+    }
+
+    // 3. Add one rule, then ask about each ping.
+    let rule = &quot;shallow(P) :- depth_mm(P, D), lt(D, 2000).&quot;;
+    let program = parse_program(&amp;format!(&quot;{}\n{rule}&quot;, facts_as_lines(&amp;facts))).unwrap();
+    for ping in [&quot;ping1&quot;, &quot;ping2&quot;, &quot;ping3&quot;] {
+        let question = parse_query(&amp;format!(&quot;shallow({ping})&quot;)).unwrap();
+        println!(&quot;{ping}: {:?}&quot;, query(&amp;program, &amp;question, Budget::default()));
+    }
+}</code></pre>
+</section>
+<section>
+<div class="head"><h2>3. Run it</h2></div>
+<pre tabindex="0"><code>cargo run</code></pre>
+<pre tabindex="0"><code>refused $SDDPT,0.90,0.0*00: BadChecksum { expected: 110, found: 0 }
+ping1: No(NoMatch { goal: &quot;lt(7800, 2000)&quot; })
+ping2: Yes { bindings: {} }
+ping3: No(NoMatch { goal: &quot;depth_mm(ping3, _10001)&quot; })</code></pre>
+<ol>
+<li><b>ping1</b> is 7.80 m. The rule needs less than 2000 mm, and the answer names the comparison that failed.</li>
+<li><b>ping2</b> is 1.50 m, so it is shallow.</li>
+<li><b>ping3</b> had a wrong checksum. It was refused, so there is no depth to compare. That is a different answer from "deep".</li>
+</ol>
+</section>
+<section>
+<div class="head"><h2>Go further</h2></div>
+<ol>
+<li>Read from a file or a serial port with <a href="https://crates.io/crates/byte-source">byte-source</a>.</li>
+<li>Add wind with <a href="https://crates.io/crates/nmea-mwv">nmea-mwv</a>, or course and heading with <a href="https://crates.io/crates/nmea-course">nmea-course</a>.</li>
+<li>See <a href="../crates.html">the other small crates</a>.</li>
+</ol>
+</section>
+<section>
+<div class="head"><h2>More to read</h2><p>Stories from the fleet about building rooms and agents, on GitHub.</p></div>
+<div class="grid">
+<div class="card"><h3><a href="https://github.com/SuperInstance/SuperInstance/blob/main/tutorials/build-your-first-room.md">Build your first room</a></h3><p>An observatory for an agent to look up from.</p></div>
+<div class="card"><h3><a href="https://github.com/SuperInstance/SuperInstance/blob/main/tutorials/connect-a-camera.md">Connect a camera</a></h3><p>A USB camera becomes a room with a watchkeeper.</p></div>
+<div class="card"><h3><a href="https://github.com/SuperInstance/SuperInstance/blob/main/tutorials/add-an-npc-with-a-local-model.md">Add a character with a local model</a></h3><p>A small model gets promoted to the poker room.</p></div>
+<div class="card"><h3><a href="https://github.com/SuperInstance/SuperInstance/blob/main/tutorials/how-a-seed-becomes-a-radio-show.md">How a seed becomes a radio show</a></h3><p>One sentence, eight models, one script.</p></div>
+<div class="card"><h3><a href="https://github.com/SuperInstance/SuperInstance/blob/main/tutorials/the-dodecet-result.md">The dodecet result</a></h3><p>Exact arithmetic, and why it matters on a boat.</p></div>
+<div class="card"><div class="tag">design sketch</div><h3><a href="hello-world.md">Your first conservation agent</a></h3><p>Shows the idea of bottles and trits. Its four crates are not published, so the code does not build.</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap">Found an error? <a href="https://github.com/SuperInstance/superinstance-website">This site takes PRs.</a></div></footer>
+</body>
+</html>
