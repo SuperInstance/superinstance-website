@@ -9,17 +9,19 @@
  *
  * The game works without this Worker: it falls back to buttons and written reports.
  * Nothing sent here is stored. No keys live in the page; instead:
- *  - only the origins in ALLOWED_ORIGINS get CORS, and a POST from a browser on any
- *    other origin is refused;
+ *  - only the origins in ALLOWED_ORIGINS get CORS, and a POST from any other
+ *    origin, or with none, is refused (a script can still fake the header);
  *  - every route is rate limited per client address (Workers Rate Limiting binding,
  *    with an in-memory fallback);
  *  - bodies are capped (audio 1 MB, JSON 4 KB), and text fields are cut short;
  *  - a model's words are kept only if every number in them was in what we sent, and
- *    an order is kept only if it is one of the orders offered.
+ *    an order is kept only if it is one of the nine; the officer's words are kept
+ *    only if the order they name first is the one the game recommends.
  * For a hard spending ceiling, route the AI binding through AI Gateway with a limit.
  */
 
 export const STT_MODEL = '@cf/openai/whisper-large-v3-turbo';
+export const TEXT_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct'; // used when the TEXT_MODEL variable is not set
 export const ORDER_IDS = ['hold', 'follow', 'nose', 'rain', 'dry', 'scouts', 'recall', 'mark', 'unmark'];
 const MAX_AUDIO = 1024 * 1024, MAX_JSON = 4096;
 const AUDIO_TYPES = new Set(['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/m4a', 'audio/x-m4a', 'audio/mpeg', 'audio/wav', 'audio/x-wav']);
@@ -71,10 +73,11 @@ export function honest(out, source) {
 }
 
 async function chat(env, system, user, maxTokens) {
-  const r = await env.AI.run(env.TEXT_MODEL || '@cf/meta/llama-3.1-8b-instruct', {
+  const r = await env.AI.run(env.TEXT_MODEL || TEXT_MODEL, {
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: maxTokens, temperature: 0.4,
   });
-  return clip(r && (r.response || r.result && r.result.response) || '', 600).trim().replace(/^["']|["']$/g, '');
+  // Workers AI answers in one of two shapes, depending on the model.
+  return clip(r?.choices?.[0]?.message?.content || r?.response || '', 600).trim().replace(/^["']|["']$/g, '');
 }
 
 async function readJson(request) {
@@ -109,26 +112,35 @@ async function command(request, env, body) {
   return json(request, env, { id: ORDER_IDS.includes(id) ? id : null });
 }
 
+// The page marks the first order as the officer's suggestion, so the words must name it first.
+// "Sending scouts" counts as "Send scouts".
+const plain = s => s.toLowerCase().replace(/pping\b/g, 'p').replace(/(\w{2})ing\b/g, '$1');
+export function advises(out, labels) {
+  const t = plain(out), at = labels.map(l => t.indexOf(plain(l)));
+  return !labels.length || (at[0] >= 0 && at.slice(1).every(i => i < 0 || i > at[0]));
+}
+
 async function speak(request, env, body, kind) {
+  const labels = kind === 'officer' ? (Array.isArray(body.options) ? body.options : []).slice(0, 3).map(o => clip(o && o.label, 40)).filter(Boolean) : [];
   const src = kind === 'officer'
-    ? `Report: ${clip(body.see, 400)} Orders you may suggest, best first: ${(Array.isArray(body.options) ? body.options : []).slice(0, 3).map(o => clip(o && o.label, 40)).join('; ')}.`
+    ? `Report: ${clip(body.see, 400)} Your recommendation: ${labels[0] || 'none'}. Other choices: ${labels.slice(1).join('; ') || 'none'}.`
     : `${body.scout ? 'You are a scout ant that ignores scent trails. ' : ''}Thought: ${clip(body.line, 240)}`;
   const system = kind === 'officer'
-    ? 'You are a field officer in an ant colony game for young players, reporting to the commander by voice. Say the report and your suggestion in at most 45 words, warm and clear. Use only the facts and numbers given; add no new numbers or facts. Recommend the first order and name the others as choices.'
+    ? 'You are a field officer in an ant colony game for young players, reporting to the commander by voice. Say the report and your suggestion in at most 45 words, warm and clear. Use only the facts and numbers given; add no new numbers or facts. First tell the report, then give your recommendation, then name the other choices.'
     : 'You are one ant in a colony game for young players. Rewrite the thought as the ant\'s own stream of consciousness in at most 24 words, first person, lively, kind. Keep its meaning; add no new numbers or facts.';
   let out = '';
   try { out = await chat(env, system, src, kind === 'officer' ? 110 : 60); }
   catch (e) { console.error(kind + ' failed', e && e.message); return json(request, env, { text: null }, 502); }
-  return json(request, env, { text: out && honest(out, src) ? out : null });
+  return json(request, env, { text: out && honest(out, src) && advises(out, labels) ? out : null });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url), origin = request.headers.get('Origin');
     if (request.method === 'OPTIONS') return origin && allowed(env).includes(origin) ? new Response(null, { status: 204, headers: cors(request, env) }) : new Response(null, { status: 403 });
-    if (url.pathname === '/api/health' && request.method === 'GET') return json(request, env, { ok: true, service: 'ant-command-api', stt: STT_MODEL, text: env.TEXT_MODEL || '@cf/meta/llama-3.1-8b-instruct' });
+    if (url.pathname === '/api/health' && request.method === 'GET') return json(request, env, { ok: true, service: 'ant-command-api', stt: STT_MODEL, text: env.TEXT_MODEL || TEXT_MODEL });
     if (request.method !== 'POST' || !['/api/transcribe', '/api/command', '/api/officer', '/api/thought'].includes(url.pathname)) return json(request, env, { error: 'Not found.' }, 404);
-    if (origin && !allowed(env).includes(origin)) return json(request, env, { error: 'Not from this site.' }, 403);
+    if (!origin || !allowed(env).includes(origin)) return json(request, env, { error: 'Not from this site.' }, 403);
     const who = request.headers.get('CF-Connecting-IP') || 'unknown';
     const audio = url.pathname === '/api/transcribe';
     if (await limited(env, audio ? 'VOICE_LIMITER' : 'TEXT_LIMITER', who, audio ? 20 : 40)) return json(request, env, { error: 'Too many requests. Try again in a minute.' }, 429);

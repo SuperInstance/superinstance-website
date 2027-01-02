@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ant Command: lead a colony that finds the shortest route</title>
 <meta name="description" content="Command an ant colony from above. Follow any ant, read what it is thinking, hear your field officer's evening report and give orders by voice, tap or text. The ants run the real ant colony optimization rule, and you watch them find the shortest route.">
-<!-- The voice and officer service. Empty: the game runs with taps and typed orders only. -->
-<meta name="ant-api" content="">
+<!-- The voice and officer service. Leave it empty and the game runs with taps and typed orders only. -->
+<meta name="ant-api" content="https://ant-api.superinstance.dev">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -70,8 +70,14 @@ form.type input{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(
 #intro ul{margin:0 0 14px;padding-left:1.2em}#intro li{margin-bottom:6px}
 #intro .go{background:var(--you);min-height:54px;font-size:18px;padding:0 26px}
 .small{font-size:13px;color:var(--ink2)}
+#voicenote{margin:6px 0 0}
+#more summary{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--ink2);cursor:pointer}
+#more summary::before{content:"\25B8";margin-right:6px}#more[open] summary::before{content:"\25BE"}
+#more summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 a{color:#7fe7de}
-@media(max-width:700px){.cam{top:auto;bottom:calc(min(32vh,260px) + 190px);flex-direction:row;flex-wrap:wrap;right:max(12px,env(safe-area-inset-right))}.cam button{min-width:0}.side{left:max(12px,env(safe-area-inset-left));width:auto}.feedbox{max-height:24vh}.score b{font-size:18px}}
+@media(min-width:701px){#report{left:calc((100% - 432px)/2);width:min(560px,calc(100% - 456px))}}
+@media(max-width:700px){#report{top:auto;bottom:calc(var(--dock,180px) + 20px);transform:translate(-50%,0);max-height:calc(100% - var(--dock,180px) - 30px)}.cam{top:auto;bottom:calc(var(--side,380px) + 20px);flex-direction:row;flex-wrap:wrap;right:max(12px,env(safe-area-inset-right))}.cam button{min-width:0}.side{left:max(12px,env(safe-area-inset-left));width:auto}.feedbox{max-height:24vh}.score b{font-size:18px}}
+@media(max-width:700px) and (max-height:740px){.rule{display:none}.title{display:none}.feedbox{min-height:84px;max-height:84px}.score b{font-size:16px}.card{padding:6px 10px}.cam{gap:4px}.cam button{padding:0 9px;font-size:14px}}
 @media(orientation:landscape) and (max-height:560px){.cam{top:64px}.rule{display:none}.side{max-height:calc(100% - 70px)}.feedbox{max-height:34vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -100,19 +106,20 @@ a{color:#7fe7de}
   <h3>Field feed <span id="antName"></span></h3>
   <div id="feed"></div>
  </div>
- <div class="card">
+ <div class="card" id="dock">
   <div class="talk">
-   <button id="ptt" hidden aria-label="Hold to talk to your officer">Hold to talk</button>
+   <button id="ptt" hidden aria-label="Hold to talk to your officer" aria-describedby="voicenote">Hold to talk</button>
    <form class="type" id="orderForm"><label class="sr" for="orderText">Type an order</label><input id="orderText" placeholder="Type an order, like send scouts" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>
   </div>
+  <p class="small" id="voicenote" hidden>Records only while you hold it. Goes to Cloudflare to become text; we don't keep it. Kids, ask a grown-up first.</p>
   <div id="heard" role="status"></div>
-  <div class="set">
+  <details id="more"><summary>Settings</summary><div class="set">
    <label><input type="checkbox" id="speakT"> Officer speaks</label>
    <label><input type="checkbox" id="pauseT"> Pause for reports</label>
    <label id="aiRow"><input type="checkbox" id="aiT"> Ants think aloud with AI</label>
    <label>Crumbs <select id="size" aria-label="Number of crumbs"><option>7</option><option>9</option><option>11</option><option>12</option></select></label>
    <button id="newMeadow">New meadow</button>
-  </div>
+  </div></details>
  </div>
 </div>
 

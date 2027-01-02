@@ -46,4 +46,4 @@ from the day's report; following the officer's advice alone holds the shortest r
 nine-crumb meadows (median day 15).
 
 Checked here by drawing every screen with a canvas library at phone and iPad sizes; not yet played
-on a real phone or tablet, and the voice path needs the Worker deployed.
+on a real phone or tablet, and the voice path was tested with a recorded clip, not a person speaking.
