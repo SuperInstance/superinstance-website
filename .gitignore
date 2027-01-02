@@ -6,3 +6,6 @@ Cargo.lock
 *~
 .env
 .env.*
+
+# Cloudflare CLI cache: holds account details
+.wrangler/
