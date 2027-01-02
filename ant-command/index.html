@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ant Command: lead a colony that finds the shortest route</title>
+<meta name="description" content="Command an ant colony from above. Follow any ant, read what it is thinking, hear your field officer's evening report and give orders by voice, tap or text. The ants run the real ant colony optimization rule, and you watch them find the shortest route.">
+<!-- The voice and officer service. Empty: the game runs with taps and typed orders only. -->
+<meta name="ant-api" content="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff;--ink2:#e9dccf;--panel:rgba(22,15,10,.86);--trail:#35d0c4;--you:#ff5d3a;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0f0b08;color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+canvas#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button,select,input{font:inherit;font-size:16px}
+button,select{min-height:44px;border-radius:12px;border:0;background:rgba(20,14,10,.74);color:#fff;padding:0 14px;font-weight:600;cursor:pointer}
+button[aria-pressed=true]{background:var(--trail);color:#0d2a27}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:Rubik,Inter,sans-serif;line-height:1.08;margin:0}
+.top{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));pointer-events:none}
+.top>*{pointer-events:auto}
+.card{background:var(--panel);border-radius:14px;padding:8px 12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.title b{display:block;font-family:Rubik,Inter,sans-serif;font-size:18px}
+.title span{font-size:13px;color:var(--ink2)}
+.score{display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.score div span{display:block;font-size:12px;color:var(--ink2)}.score div b{font-family:Rubik,Inter,sans-serif;font-size:22px}
+.score .s1 b{color:var(--trail)}
+.rule{flex-basis:100%;text-align:center;font-size:13px;color:var(--ink2);background:rgba(20,14,10,.55);border-radius:10px;padding:3px 10px;justify-self:center;margin:0 auto}
+.bar{display:flex;gap:6px;flex-wrap:wrap}
+.cam{position:fixed;left:max(12px,env(safe-area-inset-left));top:118px;display:flex;flex-direction:column;gap:6px}
+.cam button{min-width:92px}
+.cam .row{display:flex;gap:6px}.cam .row button{min-width:44px;flex:1;padding:0 8px}
+.side{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 140px)}
+.feedbox{display:flex;flex-direction:column;min-height:120px;max-height:32vh}
+.feedbox h3{font-size:15px;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px}
+.feedbox h3 span{font-family:Inter,sans-serif;font-weight:400;font-size:13px;color:var(--ink2)}
+#feed{overflow:auto;font-size:14px;display:flex;flex-direction:column;gap:5px;padding-right:4px}
+#feed p{margin:0;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
+#feed p.ant{border-left:3px solid var(--trail)}
+#feed p.off{border-left:3px solid var(--gold)}
+#feed p.you{border-left:3px solid var(--you)}
+#feed p.win{background:rgba(255,210,63,.2)}
+#feed p.sys{color:var(--ink2)}
+.talk{display:flex;gap:8px;align-items:stretch}
+#ptt{flex:1;min-height:56px;background:var(--you);font-size:17px;touch-action:none;-webkit-user-select:none;user-select:none}
+#ptt.on{background:#c62f12;box-shadow:0 0 0 4px rgba(255,93,58,.4)}
+form.type{display:flex;gap:6px;flex:1}
+form.type input{flex:1;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(20,14,10,.74);color:#fff;padding:0 12px}
+#report{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);overflow:auto;background:rgba(22,15,10,.95);border-radius:18px;padding:16px 16px 12px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#report[hidden]{display:none}
+#report h2{font-size:22px;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#report p{margin:0 0 10px;color:var(--ink2)}
+#reportOpts{display:grid;gap:8px;margin-bottom:10px}
+#reportOpts button{display:block;text-align:left;padding:10px 12px;min-height:56px}
+#reportOpts button b{display:block;font-size:17px}
+#reportOpts button span{display:block;font-weight:400;font-size:14px;color:var(--ink2)}
+#reportOpts button.rec{outline:2px solid var(--gold)}
+#heard{font-size:14px;color:var(--gold);min-height:1em}
+.set{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;color:var(--ink2);align-items:center}
+.set label{display:flex;gap:6px;align-items:center;min-height:44px}
+.set input{width:20px;height:20px;accent-color:var(--trail)}
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 16px;background:linear-gradient(180deg,rgba(10,7,5,.35),rgba(10,7,5,.85));overflow:auto}
+#intro[hidden]{display:none}
+#intro>div{width:min(640px,100%)}
+#intro h1{font-size:clamp(34px,7vw,52px);margin-bottom:12px;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+#intro p{margin:0 0 12px;max-width:60ch;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#intro .lede{font-size:19px}
+#intro ul{margin:0 0 14px;padding-left:1.2em}#intro li{margin-bottom:6px}
+#intro .go{background:var(--you);min-height:54px;font-size:18px;padding:0 26px}
+.small{font-size:13px;color:var(--ink2)}
+a{color:#7fe7de}
+@media(max-width:700px){.cam{top:auto;bottom:calc(min(32vh,260px) + 190px);flex-direction:row;flex-wrap:wrap;right:max(12px,env(safe-area-inset-right))}.cam button{min-width:0}.side{left:max(12px,env(safe-area-inset-left));width:auto}.feedbox{max-height:24vh}.score b{font-size:18px}}
+@media(orientation:landscape) and (max-height:560px){.cam{top:64px}.rule{display:none}.side{max-height:calc(100% - 70px)}.feedbox{max-height:34vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="0" aria-label="The meadow: crumbs, the nest, glowing scent trails and the colony's ants. Tap an ant to follow it."></canvas>
+
+<div class="top">
+ <div class="card title"><b>Ant Command</b><span id="hMeadow"></span> · <span id="hDay"></span></div>
+ <div class="card score"><div class="s1"><span>Colony's best yesterday</span><b id="hBest">–</b></div><div><span>Shortest possible</span><b id="hShort">–</b></div></div>
+ <div class="bar"><button id="pause" aria-pressed="false">Pause</button><button data-speed="1" aria-pressed="true" aria-label="Normal speed">1×</button><button data-speed="3" aria-pressed="false" aria-label="Three times faster">3×</button><button id="orders">Orders</button></div>
+ <div class="rule" id="hRule"></div>
+</div>
+
+<div class="cam" role="group" aria-label="Camera">
+ <button data-cam="overhead" aria-pressed="true">Field</button>
+ <button data-cam="chase" aria-pressed="false">Behind ant</button>
+ <button data-cam="eyes" aria-pressed="false">Ant's eyes</button>
+ <div class="row"><button id="prevAnt" aria-label="Follow the previous ant">&#8249; ant</button><button id="nextAnt" aria-label="Follow the next ant">ant &#8250;</button></div>
+ <div class="row"><button id="turnL" aria-label="Turn the field view left">&#8630;</button><button id="turnR" aria-label="Turn the field view right">&#8631;</button></div>
+</div>
+
+<div class="side">
+ <div class="card feedbox" aria-live="polite">
+  <h3>Field feed <span id="antName"></span></h3>
+  <div id="feed"></div>
+ </div>
+ <div class="card">
+  <div class="talk">
+   <button id="ptt" hidden aria-label="Hold to talk to your officer">Hold to talk</button>
+   <form class="type" id="orderForm"><label class="sr" for="orderText">Type an order</label><input id="orderText" placeholder="Type an order, like send scouts" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>
+  </div>
+  <div id="heard" role="status"></div>
+  <div class="set">
+   <label><input type="checkbox" id="speakT"> Officer speaks</label>
+   <label><input type="checkbox" id="pauseT"> Pause for reports</label>
+   <label id="aiRow"><input type="checkbox" id="aiT"> Ants think aloud with AI</label>
+   <label>Crumbs <select id="size" aria-label="Number of crumbs"><option>7</option><option>9</option><option>11</option><option>12</option></select></label>
+   <button id="newMeadow">New meadow</button>
+  </div>
+ </div>
+</div>
+
+<div id="report" role="dialog" aria-modal="false" aria-labelledby="reportHead" hidden>
+ <h2><span id="reportHead">Field officer</span><button id="closeReport" aria-label="Close and hold steady">Close</button></h2>
+ <p id="reportSee"></p>
+ <div id="reportOpts"></div>
+ <p class="small">You decide. Tap an order, type it, or hold the talk button and say it. Closing means hold steady.</p>
+</div>
+
+<div id="intro">
+ <div>
+  <h1>Ant Command</h1>
+  <p class="lede">You lead an ant colony from above. Your ants do the walking: each one visits every crumb in the meadow and comes home, choosing each step by smell. You decide how they should behave.</p>
+  <ul>
+   <li><b>Watch</b> from high over the field, ride behind any ant, or see through its eyes. Tap an ant to follow it and read what it is thinking.</li>
+   <li><b>Listen</b> to your field officer. Every evening they report what the colony did and suggest an order.</li>
+   <li><b>Decide</b>: follow the trails more, go for the closest crumb, send rain, send scouts, or mark the best path. Each order changes one number in the ants' rule.</li>
+  </ul>
+  <p>Your goal: get the whole colony onto the shortest possible trip, in as few days as you can. Sometimes the best order is no order.</p>
+  <p class="small">The ants use the ant colony optimization rule from the open-source <a href="https://github.com/SuperInstance/ant-colony">ant-colony</a> crate, run in your browser. When voice is on, the talk button records only while you hold it, and the clip goes to our server on Cloudflare to be turned into text; we don't keep it.</p>
+  <button class="go" id="start">Take command</button>
+ </div>
+</div>
+
+<script src="aco.js"></script>
+<script src="meadow.js"></script>
+<script src="command-core.js"></script>
+<script src="view.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

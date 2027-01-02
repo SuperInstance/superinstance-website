@@ -1,0 +1,28 @@
+# ant-command-api: push-to-talk and the field officer's words for superinstance.dev/ant-command/.
+name = "ant-command-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+# Per client address, counted per Cloudflare location. namespace_id only has to be
+# unique within the account; change it if wrangler says it is taken.
+[[ratelimits]]
+name = "VOICE_LIMITER"
+namespace_id = "7411"
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[[ratelimits]]
+name = "TEXT_LIMITER"
+namespace_id = "7412"
+  [ratelimits.simple]
+  limit = 40
+  period = 60
+
+[vars]
+ALLOWED_ORIGINS = "https://superinstance.dev,https://www.superinstance.dev"
+TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct"
