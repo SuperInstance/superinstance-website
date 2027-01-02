@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vessel nervous system — proof of concept</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Commercial vessel proof of concept · simulated LAN</p>
+      <h1>The boat grows a nervous system</h1>
+      <p class="lede">ESP32 nerves tap the sounder, gauges, tanks, and steering. They write only the need-to-know cells into a spreadsheet shared on the vessel LAN. Higher boards watch, learn, and speak. The wheel still bypasses the electronics.</p>
+    </div>
+    <div class="status-pills" id="statusPills"></div>
+  </header>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-vessel" aria-controls="view-vessel" aria-selected="true" tabindex="0" data-view="vessel" class="on">Vessel</button>
+    <button type="button" role="tab" id="tab-sheet" aria-controls="view-sheet" aria-selected="false" tabindex="-1" data-view="sheet">Spreadsheet</button>
+    <button type="button" role="tab" id="tab-convert" aria-controls="view-convert" aria-selected="false" tabindex="-1" data-view="convert">Converters</button>
+    <button type="button" role="tab" id="tab-autopilot" aria-controls="view-autopilot" aria-selected="false" tabindex="-1" data-view="autopilot">Autopilot explode</button>
+    <button type="button" role="tab" id="tab-voice" aria-controls="view-voice" aria-selected="false" tabindex="-1" data-view="voice">Voice &amp; phone</button>
+    <button type="button" role="tab" id="tab-catch" aria-controls="view-catch" aria-selected="false" tabindex="-1" data-view="catch">Catch logs</button>
+    <button type="button" role="tab" id="tab-hooks" aria-controls="view-hooks" aria-selected="false" tabindex="-1" data-view="hooks">Hooks &amp; sounder</button>
+  </div>
+
+  <main>
+    <section class="view on" id="view-vessel" role="tabpanel" aria-labelledby="tab-vessel">
+      <div class="vessel-grid">
+        <div class="hull" id="hull">
+          <button type="button" class="zone bow" data-station="sounder">
+            <strong>Bow / sounder</strong>
+            <span>ESP32 tap · echogram summary</span>
+          </button>
+          <button type="button" class="zone helm" data-station="helm">
+            <strong>Wheelhouse</strong>
+            <span>Compass · RAI · ComNav-style pilot</span>
+          </button>
+          <button type="button" class="zone engine" data-station="engine">
+            <strong>Engine room</strong>
+            <span>Gauges · thermal UNO Q</span>
+          </button>
+          <button type="button" class="zone tanks" data-station="tanks">
+            <strong>Bilge &amp; tanks</strong>
+            <span>Floats · fuel · water</span>
+          </button>
+          <button type="button" class="zone deck" data-station="deck">
+            <strong>Back deck</strong>
+            <span>Station ESP32 · Orin cameras</span>
+          </button>
+          <div class="pulse" id="pulse" aria-hidden="true"></div>
+        </div>
+        <aside class="side">
+          <h2>Need-to-know path</h2>
+          <ol class="path" id="pathList">
+            <li>Raw volts, pulses, NMEA, floats</li>
+            <li>Converter: isolate, scale, digitize</li>
+            <li>ESP32 keeps the fast local loop</li>
+            <li>One row lands on the vessel sheet</li>
+            <li>Phone, TimeZero, Thor read the sheet</li>
+          </ol>
+          <div class="trip-box">
+            <button type="button" id="tripBilge">Inject bilge rise</button>
+            <button type="button" id="tripHeat">Inject engine heat</button>
+            <button type="button" id="clearTrip">Return to normal</button>
+            <p id="tripNote" role="status">Normal watch. GREEN is a health receipt, not permission to move gear.</p>
+          </div>
+        </aside>
+      </div>
+      <div class="tier-row" id="tiers"></div>
+    </section>
+
+    <section class="view" id="view-sheet" role="tabpanel" aria-labelledby="tab-sheet">
+      <div class="sheet-head">
+        <h2>Vessel spreadsheet</h2>
+        <p>Shared on the LAN. Each ESP32 writes its own cells. The phone and the wheelhouse read the same rows.</p>
+        <label>Filter <input id="sheetFilter" placeholder="engine, bilge, heading…"></label>
+      </div>
+      <div class="table-wrap">
+        <table id="sheet">
+          <thead>
+            <tr><th>Station</th><th>Cell</th><th>Value</th><th>Unit</th><th>Age</th><th>Health</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="view-convert" role="tabpanel" aria-labelledby="tab-convert">
+      <div class="sheet-head">
+        <h2>Same address, station view</h2>
+        <p>The engine sender is a voltage. The helm gauge is an angle. The captain reads temperature. Each station listens through its converter.</p>
+        <label>Station
+          <select id="stationView">
+            <option value="engine">Engine room · raw sender</option>
+            <option value="helm" selected>Helm · gauge</option>
+            <option value="captain">Captain · sheet</option>
+          </select>
+        </label>
+      </div>
+      <div class="convert-grid" id="convertGrid"></div>
+      <div class="table-wrap">
+        <table id="convertSheet">
+          <thead>
+            <tr><th>Address</th><th>Raw sender</th><th>Converter</th><th>This station sees</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="view" id="view-autopilot" role="tabpanel" aria-labelledby="tab-autopilot">
+      <div class="auto-grid">
+        <div>
+          <h2>Steering stack, exploded</h2>
+          <p>Representative PoC parts, not a survey of this hull. Compass and rudder-angle signals come in. Port and starboard solenoid commands go out through relays. The wheel can bypass the ESP32.</p>
+          <label class="explode-label">Explode <input type="range" id="explode" min="0" max="100" value="55"></label>
+          <div class="walk" id="walk"></div>
+          <div class="bypass">
+            <label><input type="checkbox" id="wheelBypass"> Human wheel bypass — ESP32 listens, does not drive</label>
+            <label><input type="checkbox" id="deckStation"> Back-deck station ESP32 in command</label>
+          </div>
+        </div>
+        <div class="stage-wrap">
+          <div class="stage" id="stage"></div>
+          <p class="part-card" id="partCard" aria-live="polite">Select a layer.</p>
+        </div>
+      </div>
+      <div class="learn-row">
+        <article>
+          <h3>Lower loop · ESP32</h3>
+          <p>Hard-coded deadband, rudder, counter-rudder, yaw, and turn-rate. Direct pins to the relays. Small screen in the ComNav 1001 class.</p>
+        </article>
+        <article>
+          <h3>Observer remote · UNO Q or Ventuno Q</h3>
+          <p>Watches heading, rudder, and sea state. Holds a vector of how this hull actually steers. Suggests a tighter correction than the fixed deadband. Does not seize the wheel.</p>
+        </article>
+        <article>
+          <h3>Human</h3>
+          <p>The wheel remains the authority. Bypass opens the relay path and leaves the ESP32 as a listener.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="view" id="view-voice" role="tabpanel" aria-labelledby="tab-voice">
+      <div class="voice-grid">
+        <div class="phone" id="phone">
+          <div class="phone-bar">Back deck · vessel Wi-Fi</div>
+          <div class="phone-screen" id="phoneScreen" aria-live="polite">
+            <p class="phone-idle">Ask for engine gauges.</p>
+          </div>
+          <form id="voiceForm">
+            <input id="voiceIn" aria-label="Ask the vessel sheet" placeholder="show engine gauges" autocomplete="off">
+            <button type="submit">Speak</button>
+          </form>
+        </div>
+        <div>
+          <h2>Voice rides the sheet</h2>
+          <p>A phone on the vessel Wi-Fi is a remote mouth and eye. It does not poll every ESP32. It reads the spreadsheet the nerves already wrote.</p>
+          <ul class="voice-notes">
+            <li>UNO Q can host a small local listener. Ventuno Q has more room for a heavier model.</li>
+            <li>Thor or a larger Orin can do the heavier parse. Starlink can reach a teach model when the boat wants that.</li>
+            <li>The workstation still runs TimeZero for the human chart. The voice path reads gauges, tanks, and logs.</li>
+          </ul>
+          <div class="utterances" id="utterances"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-catch" role="tabpanel" aria-labelledby="tab-catch">
+      <div class="catch-grid">
+        <div>
+          <h2>Logs first. Footage when the log is thin.</h2>
+          <p>The Orin on the back deck tracks crew and stamps fish events with time and place. The captain asks the log, not the tape.</p>
+          <form id="askForm" class="ask">
+            <input id="askIn" aria-label="Question for the catch log" value="Where was the best catch rate in this area over the last few days?">
+            <button type="submit">Ask the log</button>
+          </form>
+          <pre id="askOut" class="ask-out" aria-live="polite">The log is ready.</pre>
+        </div>
+        <div class="teach">
+          <h3>Teach by doing</h3>
+          <p>Port tote: pink. Starboard tote: king. Middle tote: coho. Walk each fish backward through the clip and keep a reference still.</p>
+          <div class="totes">
+            <button type="button" data-tote="port" aria-pressed="false">Port tote · pink</button>
+            <button type="button" data-tote="starboard" aria-pressed="false">Starboard tote · king</button>
+            <button type="button" data-tote="middle" aria-pressed="false">Middle tote · coho</button>
+          </div>
+          <label>Measuring stick in the landing <input type="checkbox" id="stick" checked></label>
+          <label>Hanging scale sample <input type="checkbox" id="scale" checked></label>
+          <p id="teachNote">Self-supervised: tote, stick, and scale become labels. Train at night, on Thor, or on a friend’s DGX.</p>
+          <ul id="refList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-hooks" role="tabpanel" aria-labelledby="tab-hooks">
+      <div class="hook-grid">
+        <div>
+          <h2>Thirty hooks, 1.5 fathoms apart</h2>
+          <p>Count the leaders as they unsnap. The tenth hook is 15 fathoms down. The sounder says what else was at that depth.</p>
+          <div class="hook-controls">
+            <button type="button" id="unsnap">Unsnap next leader</button>
+            <button type="button" id="resetHooks">Reset string</button>
+          </div>
+          <p id="hookReadout" role="status">Hook 0 of 30 · depth —</p>
+          <div class="hooks" id="hookRow"></div>
+        </div>
+        <div>
+          <h2>Echogram join</h2>
+          <canvas id="echo" width="520" height="280" role="img" aria-label="Simulated echogram with one fish school and the depth of the last unsnapped hook"></canvas>
+          <p id="echoNote">School marks sit on the same depth scale as the hook count.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Simulated proof of concept. Not live vessel telemetry, not a commissioned autopilot, and not a survey of this hull.
+    Representative part numbers are named so the exploded walkthrough can be built. GREEN never authorizes a solenoid.
+    <a href="../index.html">SuperInstance home</a> · <a href="https://cocapn.com/gauge/">The gauge demo</a> · <a href="../crates.html">Our small Rust crates</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
