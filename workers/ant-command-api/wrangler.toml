@@ -2,7 +2,9 @@
 name = "ant-command-api"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
-workers_dev = true
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "ant-api.superinstance.dev", custom_domain = true }]
 
 [ai]
 binding = "AI"
@@ -25,4 +27,5 @@ namespace_id = "7412"
 
 [vars]
 ALLOWED_ORIGINS = "https://superinstance.dev,https://www.superinstance.dev"
-TEXT_MODEL = "@cf/meta/llama-3.1-8b-instruct"
+# Cloudflare retires models: if the text routes start returning 502, check this one is still listed.
+TEXT_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"

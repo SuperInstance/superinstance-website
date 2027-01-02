@@ -113,7 +113,7 @@ async function understand(text, how) {
 // ---------- push-to-talk ----------
 let rec = null, chunks = [], stream = null;
 const ptt = $("ptt");
-if (API && navigator.mediaDevices && window.MediaRecorder) ptt.hidden = false;
+if (API && navigator.mediaDevices && window.MediaRecorder) { ptt.hidden = false; $("voicenote").hidden = false; }
 async function startTalk(e) {
   e.preventDefault(); if (rec) return;
   try {
@@ -213,6 +213,11 @@ function frame(ts) {
 }
 function kick() { if (!S.running && S.g) { S.running = true; S.last = 0; requestAnimationFrame(frame); } }
 const ro = new ResizeObserver(() => { view.resize(); kick(); }); ro.observe($("cv"));
+// The report and the camera buttons are placed around the bottom panel, whatever its height.
+const root = document.documentElement.style, side = document.querySelector(".side");
+const so = new ResizeObserver(() => { root.setProperty("--dock", $("dock").offsetHeight + "px"); root.setProperty("--side", side.offsetHeight + "px"); });
+so.observe($("dock")); so.observe(side);
+$("more").open = matchMedia("(min-width:701px) and (min-height:561px)").matches;
 
 // ---------- start ----------
 $("start").addEventListener("click", () => {

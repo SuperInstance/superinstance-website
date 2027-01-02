@@ -1,7 +1,7 @@
 // node --test test/   (no install needed: Node 20+ has fetch, Request, Response and crypto)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { honest, numbers } from '../src/index.js';
+import worker, { advises, honest, numbers } from '../src/index.js';
 
 const SITE = 'https://superinstance.dev';
 function env(ai, extra = {}) {
@@ -18,6 +18,15 @@ test('health answers GET', async () => {
   const r = await worker.fetch(new Request('https://w.example/api/health'), env(fakeAI({})));
   assert.equal(r.status, 200); assert.equal((await r.json()).ok, true);
 });
+test('a POST that names no origin is refused before a model runs', async () => {
+  let ran = 0; const ai = { run: async () => { ran++; return { text: 'x', response: 'hold' }; } };
+  for (const path of ['/api/transcribe', '/api/command', '/api/officer', '/api/thought']) {
+    const r = await worker.fetch(new Request('https://w.example' + path, { method: 'POST', body: '{"text":"hold"}', headers: { 'Content-Type': 'application/json' } }), env(ai));
+    assert.equal(r.status, 403, path);
+  }
+  assert.equal(ran, 0);
+});
+
 test('preflight: our origin gets CORS, others 403', async () => {
   const ok = await worker.fetch(new Request('https://w.example/api/transcribe', { method: 'OPTIONS', headers: { Origin: SITE } }), env(fakeAI({})));
   assert.equal(ok.status, 204); assert.equal(ok.headers.get('Access-Control-Allow-Origin'), SITE);
@@ -62,12 +71,30 @@ test('command keeps only a known order', async () => {
   const none = await worker.fetch(jpost('/api/command', { text: 'hmm', options: [] }), env(fakeAI({ response: 'none' })));
   assert.deepEqual(await none.json(), { id: null });
 });
+test('the answer is read from either shape Workers AI returns', async () => {
+  const chatShape = c => ({ object: 'chat.completion', choices: [{ index: 0, message: { role: 'assistant', content: c } }] });
+  const r = await worker.fetch(jpost('/api/command', { text: 'send the scouts', options: [] }), env(fakeAI(chatShape('scouts'))));
+  assert.deepEqual(await r.json(), { id: 'scouts' });
+  const t = await worker.fetch(jpost('/api/thought', { line: 'The berry pulls hardest.' }), env(fakeAI(chatShape('Ooh, that berry!'))));
+  assert.deepEqual(await t.json(), { text: 'Ooh, that berry!' });
+  const e = await worker.fetch(jpost('/api/command', { text: 'hm', options: [] }), env(fakeAI(chatShape(null))));
+  assert.deepEqual(await e.json(), { id: null });
+});
 test('officer words are kept only when they add no number', async () => {
   const body = { see: 'The colony has settled: every ant walked the same trip, 7% longer than the shortest.', options: [{ label: 'Send scouts' }, { label: 'Send rain' }, { label: 'Hold steady' }] };
   const good = await worker.fetch(jpost('/api/officer', body), env(fakeAI({ response: 'Commander, every ant walks the same trip, 7% too long. I suggest we send scouts, or send rain, or hold steady.' })));
   assert.match((await good.json()).text, /send scouts/);
   const bad = await worker.fetch(jpost('/api/officer', body), env(fakeAI({ response: 'Commander, 12 ants are lost and we are 30% behind.' })));
   assert.equal((await bad.json()).text, null);
+});
+test('officer words are kept only when the order named first is the one recommended', async () => {
+  const body = { see: 'The colony has settled.', options: [{ label: 'Send scouts' }, { label: 'Hold steady' }] };
+  const say = async t => (await (await worker.fetch(jpost('/api/officer', body), env(fakeAI({ response: t })))).json()).text;
+  assert.ok(await say('Commander, I suggest we send scouts. We could also hold steady.'));
+  assert.equal(await say('Commander, I suggest we hold steady. We could also send scouts.'), null);
+  assert.ok(await say('I recommend sending scouts. Holding steady is another choice.'));
+  assert.equal(await say('I recommend holding steady. Sending scouts is another choice.'), null);
+  assert.equal(await say('Commander, all is well.'), null);
 });
 test('thought words are checked the same way', async () => {
   const r = await worker.fetch(jpost('/api/thought', { line: 'From the nest, the berry (crumb 3) pulls hardest: 46% of my pull.' }), env(fakeAI({ response: 'Ooh, berry number 3! 46% of me says go.' })));
@@ -84,4 +111,9 @@ test('numbers() and honest()', () => {
   assert.deepEqual([...numbers('a 12 b 0.50 c 7%')], ['12', '0.5', '7']);
   assert.equal(honest('we are at 7', 'gap 7%'), true);
   assert.equal(honest('we are at 8', 'gap 7%'), false);
+});
+test('advises() sees through -ing', () => {
+  assert.equal(advises('Try stopping the rain.', ['Stop the rain', 'Hold steady']), true);
+  assert.equal(advises('Try stopping marking.', ['Stop marking']), true);
+  assert.equal(advises('Try going for the closest.', ['Go for the closest']), true);
 });
